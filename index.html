@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elementos de Micro y Macroeconomía - Plataforma Interactiva</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter y JetBrains Mono para fórmulas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        },
+                        emerald: {
+                            500: '#10b981',
+                            600: '#059669',
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados suaves y transiciones */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .tab-active {
+            background-color: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.2);
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+        }
+        .tab-inactive:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .graph-grid {
+            stroke: #e2e8f0;
+            stroke-width: 1;
+            stroke-dasharray: 3 3;
+        }
+        .graph-axis {
+            stroke: #334155;
+            stroke-width: 2;
+        }
+        .curve-transition {
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* Ocultar scrollbar en navegación móvil manteniendo funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input[type=range] {
+            accent-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO ACADÉMICO -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400">
+                        <i data-lucide="trending-up" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Cátedra Interactiva</span>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Elementos de Micro y Macroeconomía</h1>
+                    </div>
+                </div>
+                
+                <!-- Barra de progreso de práctica -->
+                <div class="flex items-center gap-3 bg-navy-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
+                    <div class="text-right">
+                        <p class="text-[11px] text-slate-400 uppercase font-semibold">Progreso Práctico</p>
+                        <p id="header-score-text" class="text-xs font-bold text-emerald-400">0 / 16 aciertos</p>
+                    </div>
+                    <div class="w-24 bg-slate-700 h-2 rounded-full overflow-hidden">
+                        <div id="header-progress-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NAVEGACIÓN POR PESTAÑAS -->
+            <nav class="mt-4 flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Módulos del curso">
+                <button onclick="switchTab('mercado')" id="btn-tab-mercado" class="tab-btn tab-active px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+                    <i data-lucide="store" class="w-4 h-4"></i> 1. Mercado y Clasificación
+                </button>
+                <button onclick="switchTab('sistemas')" id="btn-tab-sistemas" class="tab-btn tab-inactive px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+                    <i data-lucide="globe" class="w-4 h-4"></i> 2. Sistemas Económicos
+                </button>
+                <button onclick="switchTab('demanda')" id="btn-tab-demanda" class="tab-btn tab-inactive px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+                    <i data-lucide="arrow-down-right" class="w-4 h-4"></i> 3. Demanda (D<sub>x</sub>)
+                </button>
+                <button onclick="switchTab('oferta')" id="btn-tab-oferta" class="tab-btn tab-inactive px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i> 4. Oferta (O<sub>x</sub>)
+                </button>
+                <button onclick="switchTab('equilibrio')" id="btn-tab-equilibrio" class="tab-btn tab-inactive px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition">
+                    <i data-lucide="scale" class="w-4 h-4"></i> 5. Equilibrio de Mercado
+                </button>
+                <button onclick="switchTab('practica')" id="btn-tab-practica" class="tab-btn tab-inactive px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex items-center gap-2 transition border-amber-400/50">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-amber-500"></i> 6. Actividades Prácticas
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 1: EL MERCADO Y SUS CLASIFICACIONES                -->
+        <!-- ========================================================= -->
+        <section id="sec-mercado" class="module-section space-y-6">
+            <!-- Concepto Base -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg uppercase">Unidad 1</span>
+                        <h2 class="text-2xl font-bold text-navy-900 mt-1">¿Qué es el Mercado?</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> Espacio Físico
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-200">
+                            <i data-lucide="wifi" class="w-3.5 h-3.5"></i> Espacio Virtual
+                        </span>
+                    </div>
+                </div>
+                <p class="mt-4 text-slate-600 leading-relaxed">
+                    En economía, el <strong>mercado</strong> es toda institución social o mecanismo (físico o virtual) en el cual los <strong>compradores (demandantes)</strong> y los <strong>vendedores (oferentes)</strong> de un determinado bien, servicio o factor productivo entran en estrecha relación comercial con el fin de realizar transacciones y determinar conjuntamente su <strong>precio</strong> y la <strong>cantidad</strong> intercambiada.
+                </p>
+            </div>
+
+            <!-- Selector Interactivo de Clasificación -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-navy-900 mb-1">Clasificación de los Mercados</h3>
+                <p class="text-sm text-slate-500 mb-4">Selecciona un criterio de clasificación para explorar sus categorías y ejemplos:</p>
+                
+                <!-- Filtros de criterio -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mb-6">
+                    <button onclick="renderMarketCategory('bienes')" id="mcat-bienes" class="mcat-btn bg-navy-900 text-white p-3 rounded-xl text-xs sm:text-sm font-semibold text-left transition flex flex-col justify-between gap-2 shadow-sm">
+                        <i data-lucide="package" class="w-5 h-5 text-emerald-400"></i>
+                        <span>1. Según los bienes que se ofrecen</span>
+                    </button>
+                    <button onclick="renderMarketCategory('localizacion')" id="mcat-localizacion" class="mcat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-xl text-xs sm:text-sm font-semibold text-left transition flex flex-col justify-between gap-2">
+                        <i data-lucide="map" class="w-5 h-5 text-blue-600"></i>
+                        <span>2. Según su localización geográfica</span>
+                    </button>
+                    <button onclick="renderMarketCategory('organizacion')" id="mcat-organizacion" class="mcat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-xl text-xs sm:text-sm font-semibold text-left transition flex flex-col justify-between gap-2">
+                        <i data-lucide="landmark" class="w-5 h-5 text-indigo-600"></i>
+                        <span>3. Según su organización</span>
+                    </button>
+                    <button onclick="renderMarketCategory('intervencion')" id="mcat-intervencion" class="mcat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-xl text-xs sm:text-sm font-semibold text-left transition flex flex-col justify-between gap-2">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-amber-600"></i>
+                        <span>4. Según intervención del Estado</span>
+                    </button>
+                    <button onclick="renderMarketCategory('competencia')" id="mcat-competencia" class="mcat-btn bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-xl text-xs sm:text-sm font-semibold text-left transition flex flex-col justify-between gap-2 col-span-2 sm:col-span-1">
+                        <i data-lucide="users" class="w-5 h-5 text-rose-600"></i>
+                        <span>5. Según el grado de competencia</span>
+                    </button>
+                </div>
+
+                <!-- Contenedor dinámico de tarjetas de clasificación -->
+                <div id="market-classification-content" class="transition-all duration-300"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 2: LOS SISTEMAS ECONÓMICOS                         -->
+        <!-- ========================================================= -->
+        <section id="sec-sistemas" class="module-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg uppercase">Unidad 2</span>
+                <h2 class="text-2xl font-bold text-navy-900 mt-1">Los Sistemas Económicos (Sistemas ECO)</h2>
+                <p class="mt-2 text-slate-600">
+                    Un <strong>Sistema Económico</strong> es la forma en que una sociedad se organiza para administrar sus recursos escasos y responder a los <strong>tres problemas económicos fundamentales</strong>:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-navy-900 uppercase tracking-wider">Pregunta 1</span>
+                        <h4 class="font-bold text-base text-emerald-700 mt-0.5">¿Qué y cuánto producir?</h4>
+                        <p class="text-xs text-slate-600 mt-1">Decidir qué bienes y servicios elaborar y en qué cantidades según las necesidades.</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-navy-900 uppercase tracking-wider">Pregunta 2</span>
+                        <h4 class="font-bold text-base text-blue-700 mt-0.5">¿Cómo producir?</h4>
+                        <p class="text-xs text-slate-600 mt-1">Qué recursos, técnicas, tecnología y combinación de factores (Tierra, Trabajo, Capital) usar.</p>
+                    </div>
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <span class="text-xs font-bold text-navy-900 uppercase tracking-wider">Pregunta 3</span>
+                        <h4 class="font-bold text-base text-amber-700 mt-0.5">¿Para quién producir?</h4>
+                        <p class="text-xs text-slate-600 mt-1">Cómo se distribuirá la producción entre los distintos miembros de la sociedad.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas Comparativas de Sistemas Económicos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 1. Economía de Mercado -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-emerald-500 border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-navy-900">1. Economía de Mercado (Capitalista)</h3>
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">Libre Mercado</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3">
+                            Las decisiones económicas las toman los agentes privados (familias y empresas) a través de la interacción de la <strong>oferta y la demanda</strong> y el sistema de precios ("la mano invisible" de Adam Smith). Predomina la propiedad privada.
+                        </p>
+                        <ul class="mt-4 space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl">
+                            <li><strong>¿Qué producir?:</strong> Lo que los consumidores demanden y sea rentable.</li>
+                            <li><strong>¿Cómo producir?:</strong> Buscando la máxima eficiencia y el menor costo posible.</li>
+                            <li><strong>¿Para quién?:</strong> Para quien tenga el poder adquisitivo (ingreso) para pagarlo.</li>
+                        </ul>
+                    </div>
+                    <p class="mt-4 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
+                        <strong>Desventaja:</strong> Genera desigualdad en la distribución del ingreso y fallos de mercado (monopolios, contaminación).
+                    </p>
+                </div>
+
+                <!-- 2. Economía Planificada -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-rose-500 border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-navy-900">2. Economía Planificada (Centralizada)</h3>
+                            <span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-full">Control Estatal</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3">
+                            Un órgano central de planificación (el <strong>Estado</strong>) es dueño de los medios de producción y toma todas las decisiones económicas fundamentales, fijando precios y salarios por decreto.
+                        </p>
+                        <ul class="mt-4 space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl">
+                            <li><strong>¿Qué producir?:</strong> Lo que el plan estatal considere prioritario para la sociedad.</li>
+                            <li><strong>¿Cómo producir?:</strong> Según las directivas y recursos asignados por el Estado.</li>
+                            <li><strong>¿Para quién?:</strong> Reparto igualitario o racionado según criterios sociales del gobierno.</li>
+                        </ul>
+                    </div>
+                    <p class="mt-4 text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg border border-rose-200">
+                        <strong>Desventaja:</strong> Falta de incentivos a la innovación, burocracia excesiva y frecuentes escaseces o excedentes.
+                    </p>
+                </div>
+
+                <!-- 3. Economía Mixta -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-blue-600 border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-navy-900">3. Economía Mixta</h3>
+                            <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">Sistema Predominante</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3">
+                            Combina el funcionamiento del <strong>mercado libre</strong> con la <strong>intervención reguladora del Estado</strong>. Es el sistema vigente en la gran mayoría de países actuales (ej. Argentina, EE.UU., países europeos).
+                        </p>
+                        <ul class="mt-4 space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl">
+                            <li><strong>Rol del Mercado:</strong> Asigna la mayoría de los bienes privados mediante precios.</li>
+                            <li><strong>Rol del Estado:</strong> Provee bienes públicos (salud, educación, justicia), cobra impuestos, otorga subsidios y corrige fallos del mercado.</li>
+                        </ul>
+                    </div>
+                    <p class="mt-4 text-xs text-blue-800 bg-blue-50 p-2.5 rounded-lg border border-blue-200">
+                        <strong>Clave:</strong> Busca equilibrar la eficiencia económica del mercado con la equidad y bienestar social.
+                    </p>
+                </div>
+
+                <!-- 4. Economía Tradicional -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border-t-4 border-amber-500 border-x border-b border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xl font-bold text-navy-900">4. Economía Tradicional</h3>
+                            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">Costumbres</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mt-3">
+                            Basada en la <strong>tradición, costumbres y creencias</strong> heredadas de generación en generación. Suele darse en comunidades rurales aisladas o sociedades primitivas de subsistencia.
+                        </p>
+                        <ul class="mt-4 space-y-2 text-xs text-slate-700 bg-slate-50 p-3.5 rounded-xl">
+                            <li><strong>¿Qué y cómo?:</strong> Agricultura básica, caza o artesanía usando técnicas ancestrales.</li>
+                            <li><strong>Intercambio:</strong> Predomina el autoconsumo y el <strong>trueque</strong> (intercambio directo sin dinero).</li>
+                        </ul>
+                    </div>
+                    <p class="mt-4 text-xs text-slate-600 bg-slate-100 p-2.5 rounded-lg border border-slate-200">
+                        <strong>Característica:</strong> Muy baja productividad y escaso crecimiento económico, pero alta cohesión comunitaria.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 3: TEORÍA DE LA DEMANDA (Dx) Y SIMULADOR           -->
+        <!-- ========================================================= -->
+        <section id="sec-demanda" class="module-section hidden space-y-6">
+            <!-- Teoría de Demanda -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg uppercase">Unidad 3 · Consumidores</span>
+                        <h2 class="text-2xl font-bold text-navy-900 mt-1">La Demanda (D<sub>x</sub>)</h2>
+                    </div>
+                    <div class="bg-navy-900 text-white px-4 py-2 rounded-xl font-mono text-sm">
+                        D<sub>x</sub> = f(P<sub>x</sub>, Y, P<sub>s</sub>, P<sub>c</sub>, G, Pob, Exp)
+                    </div>
+                </div>
+                <p class="mt-3 text-slate-600 text-sm leading-relaxed">
+                    La <strong>Demanda</strong> muestra las distintas cantidades de un bien (<span class="font-mono font-bold">X</span>) que los consumidores están dispuestos y pueden comprar a cada nivel de precio posible, manteniendo constantes los demás factores (condición <em>ceteris paribus</em>).
+                </p>
+
+                <!-- Regla de Oro: Movimiento vs Desplazamiento -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
+                            <i data-lucide="move-diagonal" class="w-4 h-4 text-amber-600"></i>
+                            <span>1. Movimiento SOBRE la curva (Cambio en Q<sub>d</sub>)</span>
+                        </div>
+                        <p class="text-xs text-amber-800 mt-1.5 leading-relaxed">
+                            Ocurre <strong>ÚNICAMENTE</strong> cuando cambia el <strong>Precio del propio bien (P<sub>x</sub>)</strong>. Por la <strong>Ley de la Demanda</strong> (relación inversa): si P<sub>x</sub> sube, la cantidad demandada baja (nos movemos hacia arriba a la izquierda sobre la misma curva).
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+                        <div class="flex items-center gap-2 font-bold text-blue-900 text-sm">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-blue-600"></i>
+                            <span>2. Desplazamiento DE la curva (Cambio en D<sub>x</sub>)</span>
+                        </div>
+                        <p class="text-xs text-blue-800 mt-1.5 leading-relaxed">
+                            Ocurre cuando cambia <strong>cualquier determinante distinto al precio del bien</strong>. A cada precio se demanda más (desplazamiento a la <strong>derecha</strong>) o menos (desplazamiento a la <strong>izquierda</strong>).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LABORATORIO INTERACTIVO DE DEMANDA -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Controles (Izquierda) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-blue-600"></i> Simulador de Demanda
+                        </h3>
+                        <button onclick="resetDemandSim()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 bg-slate-100 px-2.5 py-1 rounded-lg transition">
+                            Reiniciar
+                        </button>
+                    </div>
+
+                    <!-- Control 1: Precio propio Px (Movimiento) -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-amber-900 uppercase">Precio del Bien (P<sub>x</sub>) → Movimiento</label>
+                            <span id="dem-px-val" class="font-mono text-sm font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-amber-200">$50</span>
+                        </div>
+                        <input type="range" id="dem-px-slider" min="10" max="90" value="50" oninput="updateDemandGraph('px')" class="w-full cursor-pointer">
+                        <p class="text-[11px] text-amber-800 mt-1">Mueve el punto <strong>A</strong> a lo largo de la curva D<sub>x</sub> sin trasladarla.</p>
+                    </div>
+
+                    <!-- Controles de Desplazamiento -->
+                    <div class="space-y-3">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Determinantes → Desplazamiento de D<sub>x</sub></p>
+                        
+                        <!-- Ingreso y Tipo de Bien -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-navy-900">Ingreso (Y) y Tipo de Bien:</span>
+                                <select id="dem-good-type" onchange="updateDemandGraph('det')" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2 py-1 text-navy-900">
+                                    <option value="normal">Bien Normal (ej. carne, ropa)</option>
+                                    <option value="inferior">Bien Inferior (ej. fideos baratos, bus)</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="setDemDet('income', -1)" id="btn-inc-down" class="dem-det-btn text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium">Baja Ingreso</button>
+                                <button onclick="setDemDet('income', 0)" id="btn-inc-base" class="dem-det-btn text-xs py-1.5 px-2 rounded-lg bg-navy-900 text-white font-semibold">Base</button>
+                                <button onclick="setDemDet('income', 1)" id="btn-inc-up" class="dem-det-btn text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium">Sube Ingreso</button>
+                            </div>
+                        </div>
+
+                        <!-- Gustos y Preferencias -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-xs font-bold text-navy-900 block mb-1.5">Gustos y Preferencias (Moda / Salud):</span>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="setDemDet('tastes', -1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-300 hover:bg-rose-50 hover:border-rose-300 font-medium">Menor gusto</button>
+                                <button onclick="setDemDet('tastes', 0)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 font-medium">Neutro</button>
+                                <button onclick="setDemDet('tastes', 1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-300 hover:bg-emerald-50 hover:border-emerald-300 font-medium">De moda (+)</button>
+                            </div>
+                        </div>
+
+                        <!-- Bienes Relacionados (Sustitutos y Complementarios) -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <span class="text-xs font-bold text-navy-900 block">Precios de Bienes Relacionados:</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <span class="text-[11px] text-slate-500 block mb-1">Bien Sustituto (ej. Té vs Café):</span>
+                                    <div class="flex gap-1">
+                                        <button onclick="setDemDet('sub', -1)" class="flex-1 text-[11px] py-1 px-1.5 rounded bg-white border border-slate-300 hover:bg-slate-100">Baja P<sub>sust</sub></button>
+                                        <button onclick="setDemDet('sub', 1)" class="flex-1 text-[11px] py-1 px-1.5 rounded bg-white border border-slate-300 hover:bg-slate-100">Sube P<sub>sust</sub></button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] text-slate-500 block mb-1">Bien Complementario (Auto/Nafta):</span>
+                                    <div class="flex gap-1">
+                                        <button onclick="setDemDet('comp', -1)" class="flex-1 text-[11px] py-1 px-1.5 rounded bg-white border border-slate-300 hover:bg-slate-100">Baja P<sub>comp</sub></button>
+                                        <button onclick="setDemDet('comp', 1)" class="flex-1 text-[11px] py-1 px-1.5 rounded bg-white border border-slate-300 hover:bg-slate-100">Sube P<sub>comp</sub></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Población -->
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-bold text-navy-900">Población / Consumidores:</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="setDemDet('pop', -1)" class="text-xs py-1 px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100">- Pob</button>
+                                <button onclick="setDemDet('pop', 1)" class="text-xs py-1 px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100">+ Pob</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico SVG y Explicación (Derecha) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-navy-900">Gráfico de la Curva de Demanda</h3>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1 text-slate-400"><span class="w-3 h-0.5 bg-slate-400 inline-block border-dashed border-t"></span> D<sub>0</sub> (Inicial)</span>
+                                <span class="flex items-center gap-1 text-blue-600 font-bold"><span class="w-3 h-1 bg-blue-600 inline-block rounded"></span> D<sub>1</sub> (Actual)</span>
+                            </div>
+                        </div>
+
+                        <!-- Lienzo SVG Demanda -->
+                        <div class="w-full bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <svg id="svg-demand" viewBox="0 0 460 320" class="w-full h-auto max-h-[340px] select-none">
+                                <!-- Cuadrícula -->
+                                <line x1="60" y1="70" x2="420" y2="70" class="graph-grid"/>
+                                <line x1="60" y1="120" x2="420" y2="120" class="graph-grid"/>
+                                <line x1="60" y1="170" x2="420" y2="170" class="graph-grid"/>
+                                <line x1="60" y1="220" x2="420" y2="220" class="graph-grid"/>
+                                <line x1="140" y1="30" x2="140" y2="270" class="graph-grid"/>
+                                <line x1="220" y1="30" x2="220" y2="270" class="graph-grid"/>
+                                <line x1="300" y1="30" x2="300" y2="270" class="graph-grid"/>
+                                <line x1="380" y1="30" x2="380" y2="270" class="graph-grid"/>
+
+                                <!-- Ejes P y Q -->
+                                <line x1="60" y1="25" x2="60" y2="270" class="graph-axis"/>
+                                <line x1="60" y1="270" x2="430" y2="270" class="graph-axis"/>
+                                <text x="35" y="35" class="text-xs font-bold fill-navy-900">P ($)</text>
+                                <text x="415" y="292" class="text-xs font-bold fill-navy-900">Q (Cant.)</text>
+
+                                <!-- Curva Base D0 (referencia punteada) -->
+                                <line x1="120" y1="55" x2="340" y2="255" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+                                <text x="344" y="258" class="text-xs font-bold fill-slate-400">D₀</text>
+
+                                <!-- Curva Dinámica D1 -->
+                                <line id="dem-curve-line" x1="120" y1="55" x2="340" y2="255" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" class="curve-transition"/>
+                                <text id="dem-curve-label" x="345" y="245" class="text-sm font-extrabold fill-blue-600 curve-transition">D₁</text>
+
+                                <!-- Líneas guía del punto A -->
+                                <line id="dem-guide-y" x1="60" y1="155" x2="230" y2="155" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+                                <line id="dem-guide-x" x1="230" y1="155" x2="230" y2="270" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+                                
+                                <!-- Etiquetas dinámicas en ejes -->
+                                <text id="dem-label-p" x="22" y="159" class="text-xs font-mono font-bold fill-amber-700">$50</text>
+                                <text id="dem-label-q" x="220" y="288" class="text-xs font-mono font-bold fill-amber-700">50u</text>
+
+                                <!-- Punto A sobre la curva -->
+                                <circle id="dem-point" cx="230" cy="155" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="curve-transition"/>
+                                <text id="dem-point-tag" x="240" y="150" class="text-xs font-bold fill-navy-900 curve-transition">A</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Caja de Explicación Pedagógica Automática -->
+                    <div id="dem-explanation-box" class="mt-4 p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-navy-900">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="info" class="w-5 h-5 text-blue-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-blue-900" id="dem-exp-title">Situación Inicial de Equilibrio (Ceteris Paribus)</p>
+                                <p class="text-xs text-slate-700 mt-1 leading-relaxed" id="dem-exp-desc">
+                                    Al precio P<sub>x</sub> = $50, los consumidores demandan 50 unidades (Punto A). Prueba mover el deslizador de Precio para ver un <strong>movimiento sobre la curva</strong>, o modifica un determinante para ver un <strong>desplazamiento</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 4: TEORÍA DE LA OFERTA (Ox) Y SIMULADOR            -->
+        <!-- ========================================================= -->
+        <section id="sec-oferta" class="module-section hidden space-y-6">
+            <!-- Teoría de Oferta -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-lg uppercase">Unidad 4 · Productores</span>
+                        <h2 class="text-2xl font-bold text-navy-900 mt-1">La Oferta (O<sub>x</sub>)</h2>
+                    </div>
+                    <div class="bg-navy-900 text-white px-4 py-2 rounded-xl font-mono text-sm">
+                        O<sub>x</sub> = f(P<sub>x</sub>, Tec, Imp, MO, MP, Exp)
+                    </div>
+                </div>
+                <p class="mt-3 text-slate-600 text-sm leading-relaxed">
+                    La <strong>Oferta</strong> expresa las cantidades de un bien (<span class="font-mono font-bold">X</span>) que las empresas productoras están dispuestas y pueden ofrecer a la venta a cada nivel de precio, manteniendo constantes los demás factores.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
+                            <i data-lucide="move-diagonal" class="w-4 h-4 text-amber-600"></i>
+                            <span>1. Movimiento SOBRE la curva (Cambio en Q<sub>o</sub>)</span>
+                        </div>
+                        <p class="text-xs text-amber-800 mt-1.5 leading-relaxed">
+                            Causado <strong>ÚNICAMENTE</strong> por cambios en el <strong>Precio del bien (P<sub>x</sub>)</strong>. Por la <strong>Ley de la Oferta</strong> (relación directa/positiva): a mayor precio, mayor rentabilidad esperada y mayor cantidad ofrecida.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="flex items-center gap-2 font-bold text-emerald-900 text-sm">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-600"></i>
+                            <span>2. Desplazamiento DE la curva (Cambio en O<sub>x</sub>)</span>
+                        </div>
+                        <p class="text-xs text-emerald-800 mt-1.5 leading-relaxed">
+                            Causado por cambios en costos o tecnología: <strong>Tecnología (Tec)</strong>, <strong>Impuestos/Subsidios (Imp)</strong>, <strong>Mano de Obra (MO)</strong>, <strong>Materias Primas (MP)</strong> y <strong>Expectativas (Exp)</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LABORATORIO INTERACTIVO DE OFERTA -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Controles (Izquierda) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="sliders" class="w-4 h-4 text-emerald-600"></i> Simulador de Oferta
+                        </h3>
+                        <button onclick="resetSupplySim()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 bg-slate-100 px-2.5 py-1 rounded-lg transition">
+                            Reiniciar
+                        </button>
+                    </div>
+
+                    <!-- Precio Px -->
+                    <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-amber-900 uppercase">Precio del Bien (P<sub>x</sub>) → Movimiento</label>
+                            <span id="sup-px-val" class="font-mono text-sm font-bold text-amber-700 bg-white px-2 py-0.5 rounded border border-amber-200">$50</span>
+                        </div>
+                        <input type="range" id="sup-px-slider" min="10" max="90" value="50" oninput="updateSupplyGraph('px')" class="w-full cursor-pointer">
+                        <p class="text-[11px] text-amber-800 mt-1">A mayor precio, el productor recorre la curva O<sub>x</sub> hacia arriba y la derecha.</p>
+                    </div>
+
+                    <!-- Determinantes específicos: Tec, Imp, MO, MP, Exp -->
+                    <div class="space-y-2.5">
+                        <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Determinantes → Desplazamiento de O<sub>x</sub></p>
+
+                        <!-- Tecnología (Tec) -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-navy-900 block">Tecnología (Tec)</span>
+                                <span class="text-[10px] text-slate-500">Maquinaria y eficiencia productiva</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="setSupDet('tec', -1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-rose-50">Obsoleta</button>
+                                <button onclick="setSupDet('tec', 1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-emerald-50 font-semibold text-emerald-700">+ Mejora</button>
+                            </div>
+                        </div>
+
+                        <!-- Impuestos y Subsidios (Imp) -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-navy-900 block">Impuestos / Subsidios (Imp)</span>
+                                <span class="text-[10px] text-slate-500">Carga fiscal o ayuda estatal</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="setSupDet('imp', -1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-rose-50 text-rose-700">+ Impuesto</button>
+                                <button onclick="setSupDet('imp', 1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-emerald-50 text-emerald-700">+ Subsidio</button>
+                            </div>
+                        </div>
+
+                        <!-- Mano de Obra (MO) -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-navy-900 block">Costo Mano de Obra (MO)</span>
+                                <span class="text-[10px] text-slate-500">Salarios y cargas sociales</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="setSupDet('mo', -1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-rose-50">Sube MO</button>
+                                <button onclick="setSupDet('mo', 1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-emerald-50">Baja MO</button>
+                            </div>
+                        </div>
+
+                        <!-- Materias Primas (MP) -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-navy-900 block">Costo Materias Primas (MP)</span>
+                                <span class="text-[10px] text-slate-500">Insumos, energía, materiales</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="setSupDet('mp', -1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-rose-50">Sube MP</button>
+                                <button onclick="setSupDet('mp', 1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-emerald-50">Baja MP</button>
+                            </div>
+                        </div>
+
+                        <!-- Expectativas (Exp) -->
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs font-bold text-navy-900 block">Expectativas (Exp)</span>
+                                <span class="text-[10px] text-slate-500">Proyección futura de ventas/precios</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="setSupDet('exp', -1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-rose-50">Pesimistas</button>
+                                <button onclick="setSupDet('exp', 1)" class="text-xs py-1 px-2 rounded bg-white border border-slate-300 hover:bg-emerald-50">Optimistas</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico SVG Oferta (Derecha) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-navy-900">Gráfico de la Curva de Oferta</h3>
+                            <div class="flex items-center gap-3 text-xs">
+                                <span class="flex items-center gap-1 text-slate-400"><span class="w-3 h-0.5 bg-slate-400 inline-block border-dashed border-t"></span> O<sub>0</sub> (Inicial)</span>
+                                <span class="flex items-center gap-1 text-emerald-600 font-bold"><span class="w-3 h-1 bg-emerald-600 inline-block rounded"></span> O<sub>1</sub> (Actual)</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <svg id="svg-supply" viewBox="0 0 460 320" class="w-full h-auto max-h-[340px] select-none">
+                                <!-- Cuadrícula -->
+                                <line x1="60" y1="70" x2="420" y2="70" class="graph-grid"/>
+                                <line x1="60" y1="120" x2="420" y2="120" class="graph-grid"/>
+                                <line x1="60" y1="170" x2="420" y2="170" class="graph-grid"/>
+                                <line x1="60" y1="220" x2="420" y2="220" class="graph-grid"/>
+                                <line x1="140" y1="30" x2="140" y2="270" class="graph-grid"/>
+                                <line x1="220" y1="30" x2="220" y2="270" class="graph-grid"/>
+                                <line x1="300" y1="30" x2="300" y2="270" class="graph-grid"/>
+                                <line x1="380" y1="30" x2="380" y2="270" class="graph-grid"/>
+
+                                <!-- Ejes -->
+                                <line x1="60" y1="25" x2="60" y2="270" class="graph-axis"/>
+                                <line x1="60" y1="270" x2="430" y2="270" class="graph-axis"/>
+                                <text x="35" y="35" class="text-xs font-bold fill-navy-900">P ($)</text>
+                                <text x="415" y="292" class="text-xs font-bold fill-navy-900">Q (Cant.)</text>
+
+                                <!-- Curva Base O0 -->
+                                <line x1="120" y1="255" x2="340" y2="55" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+                                <text x="344" y="55" class="text-xs font-bold fill-slate-400">O₀</text>
+
+                                <!-- Curva Dinámica O1 -->
+                                <line id="sup-curve-line" x1="120" y1="255" x2="340" y2="55" stroke="#059669" stroke-width="3.5" stroke-linecap="round" class="curve-transition"/>
+                                <text id="sup-curve-label" x="345" y="70" class="text-sm font-extrabold fill-emerald-600 curve-transition">O₁</text>
+
+                                <!-- Guías -->
+                                <line id="sup-guide-y" x1="60" y1="155" x2="230" y2="155" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+                                <line id="sup-guide-x" x1="230" y1="155" x2="230" y2="270" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+
+                                <text id="sup-label-p" x="22" y="159" class="text-xs font-mono font-bold fill-amber-700">$50</text>
+                                <text id="sup-label-q" x="220" y="288" class="text-xs font-mono font-bold fill-amber-700">50u</text>
+
+                                <!-- Punto B -->
+                                <circle id="sup-point" cx="230" cy="155" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" class="curve-transition"/>
+                                <text id="sup-point-tag" x="215" y="146" class="text-xs font-bold fill-navy-900 curve-transition">B</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Explicación Oferta -->
+                    <div class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-navy-900">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="info" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold text-emerald-900" id="sup-exp-title">Oferta Inicial de Mercado (Ceteris Paribus)</p>
+                                <p class="text-xs text-slate-700 mt-1 leading-relaxed" id="sup-exp-desc">
+                                    Al precio P<sub>x</sub> = $50, los productores ofrecen 50 unidades (Punto B). Recuerda: una <strong>reducción de costos</strong> (baja MP, baja MO, mejora Tec o subsidio) desplaza O<sub>x</sub> a la <strong>derecha</strong> (más oferta). Un <strong>aumento de costos o impuestos</strong> la desplaza a la <strong>izquierda</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 5: EQUILIBRIO DE MERCADO Y SIMULADOR CONJUNTO      -->
+        <!-- ========================================================= -->
+        <section id="sec-equilibrio" class="module-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg uppercase">Unidad 5 · Interacción</span>
+                <h2 class="text-2xl font-bold text-navy-900 mt-1">Equilibrio de Mercado (D<sub>x</sub> = O<sub>x</sub>)</h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                    El <strong>Equilibrio de Mercado</strong> ocurre en el punto <strong class="font-mono text-navy-900">E(Q<sub>e</sub>, P<sub>e</sub>)</strong> donde se cruzan las curvas de Oferta y Demanda. A ese precio de equilibrio, la cantidad que los consumidores desean comprar coincide exactamente con la cantidad que los productores desean vender (no hay escasez ni excedente).
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                        <h4 class="font-bold text-xs uppercase text-rose-800">1. Exceso de Oferta / Excedente (P > P<sub>e</sub>)</h4>
+                        <p class="text-xs text-rose-900 mt-1">Si el precio está por encima del equilibrio (ej. por un <strong>Precio Mínimo</strong> estatal), Q<sub>o</sub> > Q<sub>d</sub>. Sobran productos sin vender, lo que presiona el precio a la baja hacia P<sub>e</sub>.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                        <h4 class="font-bold text-xs uppercase text-amber-800">2. Exceso de Demanda / Escasez (P < P<sub>e</sub>)</h4>
+                        <p class="text-xs text-amber-900 mt-1">Si el precio está por debajo del equilibrio (ej. por un <strong>Precio Máximo</strong> estatal), Q<sub>d</sub> > Q<sub>o</sub>. Faltan productos (filas, desabastecimiento), lo que presiona el precio al alza hacia P<sub>e</sub>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIMULADOR DE EQUILIBRIO Y CHOQUES -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Panel de Control de Choques e Intervención -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="font-bold text-navy-900">Laboratorio de Equilibrio</h3>
+                        <button onclick="resetEqSim()" class="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg">Restaurar E₀</button>
+                    </div>
+
+                    <!-- Desplazamientos de Demanda -->
+                    <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200">
+                        <span class="text-xs font-bold text-blue-900 block mb-2">Desplazar Demanda (D<sub>x</sub>):</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="shiftEqDemand(-1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 font-semibold text-blue-800">← Izquierda (-)</button>
+                            <button onclick="shiftEqDemand(0)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-medium">D₀ Base</button>
+                            <button onclick="shiftEqDemand(1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-blue-200 hover:bg-blue-100 font-semibold text-blue-800">Derecha (+) →</button>
+                        </div>
+                    </div>
+
+                    <!-- Desplazamientos de Oferta -->
+                    <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                        <span class="text-xs font-bold text-emerald-900 block mb-2">Desplazar Oferta (O<sub>x</sub>):</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="shiftEqSupply(-1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 font-semibold text-emerald-800">← Izquierda (-)</button>
+                            <button onclick="shiftEqSupply(0)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-medium">O₀ Base</button>
+                            <button onclick="shiftEqSupply(1)" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-emerald-200 hover:bg-emerald-100 font-semibold text-emerald-800">Derecha (+) →</button>
+                        </div>
+                    </div>
+
+                    <!-- Casos Reales Prearmados -->
+                    <div>
+                        <span class="text-xs font-bold text-slate-400 uppercase block mb-1.5">Probar Escenarios Económicos:</span>
+                        <div class="grid grid-cols-1 gap-1.5">
+                            <button onclick="applyEqScenario('mp_up')" class="text-left text-xs p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-medium text-navy-900 flex items-center justify-between">
+                                <span>🔥 Sube el precio de la Materia Prima (MP)</span>
+                                <span class="text-[10px] font-bold text-rose-600">O<sub>x</sub> Izq</span>
+                            </button>
+                            <button onclick="applyEqScenario('inc_up')" class="text-left text-xs p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-medium text-navy-900 flex items-center justify-between">
+                                <span>💰 Aumenta el ingreso (bien normal)</span>
+                                <span class="text-[10px] font-bold text-blue-600">D<sub>x</sub> Der</span>
+                            </button>
+                            <button onclick="applyEqScenario('tec_and_pop')" class="text-left text-xs p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 font-medium text-navy-900 flex items-center justify-between">
+                                <span>🚀 Mejora Tecnología + Crece Población</span>
+                                <span class="text-[10px] font-bold text-indigo-600">Ambas Der</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Intervención del Estado: Control de Precios -->
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <span class="text-xs font-bold text-amber-900 block mb-1.5">Intervención Estatal (Desequilibrio):</span>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setPriceControl('none')" id="pctrl-none" class="text-xs py-1.5 px-2 rounded-lg bg-navy-900 text-white font-semibold">Libre</button>
+                            <button onclick="setPriceControl('max')" id="pctrl-max" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">Precio Máx</button>
+                            <button onclick="setPriceControl('min')" id="pctrl-min" class="text-xs py-1.5 px-2 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">Precio Mín</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfico Conjunto y Resultados -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h3 class="font-bold text-navy-900">Gráfico de Equilibrio (D<sub>x</sub> y O<sub>x</sub>)</h3>
+                            <div class="flex gap-3 text-xs font-mono font-bold">
+                                <span class="bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg border border-indigo-200">P<sub>e</sub> = <span id="eq-pe-val">$50</span></span>
+                                <span class="bg-indigo-50 text-indigo-800 px-2.5 py-1 rounded-lg border border-indigo-200">Q<sub>e</sub> = <span id="eq-qe-val">50u</span></span>
+                            </div>
+                        </div>
+
+                        <div class="w-full bg-slate-50 rounded-xl border border-slate-200 p-2">
+                            <svg id="svg-eq" viewBox="0 0 460 320" class="w-full h-auto max-h-[340px] select-none">
+                                <!-- Cuadrícula -->
+                                <line x1="60" y1="70" x2="420" y2="70" class="graph-grid"/>
+                                <line x1="60" y1="120" x2="420" y2="120" class="graph-grid"/>
+                                <line x1="60" y1="170" x2="420" y2="170" class="graph-grid"/>
+                                <line x1="60" y1="220" x2="420" y2="220" class="graph-grid"/>
+                                <line x1="140" y1="30" x2="140" y2="270" class="graph-grid"/>
+                                <line x1="220" y1="30" x2="220" y2="270" class="graph-grid"/>
+                                <line x1="300" y1="30" x2="300" y2="270" class="graph-grid"/>
+                                <line x1="380" y1="30" x2="380" y2="270" class="graph-grid"/>
+
+                                <!-- Ejes -->
+                                <line x1="60" y1="25" x2="60" y2="270" class="graph-axis"/>
+                                <line x1="60" y1="270" x2="430" y2="270" class="graph-axis"/>
+                                <text x="35" y="35" class="text-xs font-bold fill-navy-900">P ($)</text>
+                                <text x="415" y="292" class="text-xs font-bold fill-navy-900">Q (Cant.)</text>
+
+                                <!-- Curvas Iniciales D0 y O0 punteadas -->
+                                <line x1="120" y1="55" x2="340" y2="255" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                <line x1="120" y1="255" x2="340" y2="55" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                <circle cx="230" cy="155" r="4" fill="#94a3b8"/>
+                                <text x="237" y="152" class="text-[10px] font-bold fill-slate-400">E₀</text>
+
+                                <!-- Curvas Activas D y O -->
+                                <line id="eq-d-line" x1="120" y1="55" x2="340" y2="255" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" class="curve-transition"/>
+                                <text id="eq-d-lbl" x="344" y="255" class="text-xs font-extrabold fill-blue-600 curve-transition">D</text>
+
+                                <line id="eq-o-line" x1="120" y1="255" x2="340" y2="55" stroke="#059669" stroke-width="3.2" stroke-linecap="round" class="curve-transition"/>
+                                <text id="eq-o-lbl" x="344" y="58" class="text-xs font-extrabold fill-emerald-600 curve-transition">O</text>
+
+                                <!-- Línea de Precio Intervenido (Oculta por defecto) -->
+                                <g id="eq-ctrl-group" class="hidden">
+                                    <line id="eq-ctrl-line" x1="60" y1="200" x2="410" y2="200" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <line id="eq-ctrl-bracket" x1="180" y1="200" x2="280" y2="200" stroke="#f59e0b" stroke-width="5"/>
+                                    <text id="eq-ctrl-text" x="285" y="194" class="text-xs font-bold fill-rose-700">Escasez</text>
+                                </g>
+
+                                <!-- Guías de Equilibrio Actual -->
+                                <line id="eq-guide-p" x1="60" y1="155" x2="230" y2="155" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+                                <line id="eq-guide-q" x1="230" y1="155" x2="230" y2="270" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="4 3" class="curve-transition"/>
+
+                                <text id="eq-axis-p" x="22" y="159" class="text-xs font-mono font-bold fill-indigo-700">$50</text>
+                                <text id="eq-axis-q" x="220" y="288" class="text-xs font-mono font-bold fill-indigo-700">50u</text>
+
+                                <!-- Punto E actual -->
+                                <circle id="eq-point" cx="230" cy="155" r="7" fill="#4f46e5" stroke="#ffffff" stroke-width="2" class="curve-transition"/>
+                                <text id="eq-point-lbl" x="224" y="140" class="text-xs font-extrabold fill-navy-900 curve-transition">E₁</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Diagnóstico de Equilibrio -->
+                    <div id="eq-explanation-box" class="mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <p class="font-bold text-sm text-indigo-950" id="eq-exp-title">Equilibrio Inicial E₀ (Pₑ = $50, Qₑ = 50u)</p>
+                        <p class="text-xs text-slate-700 mt-1 leading-relaxed" id="eq-exp-desc">
+                            El mercado se vacía: la cantidad demandada iguala a la ofrecida. Prueba desplazar una o ambas curvas para analizar cómo varían el precio y la cantidad de equilibrio.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 6: ACTIVIDADES PRÁCTICAS DE Dx Y Ox                -->
+        <!-- ========================================================= -->
+        <section id="sec-practica" class="module-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-lg uppercase">Unidad 6 · Entrenamiento</span>
+                    <h2 class="text-2xl font-bold text-navy-900 mt-1">Actividades Prácticas Interactivas</h2>
+                    <p class="text-sm text-slate-600 mt-1">Pon a prueba tus conocimientos con retroalimentación inmediata en cada ejercicio.</p>
+                </div>
+                <button onclick="resetAllExercises()" class="self-start sm:self-center text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar Ejercicios
+                </button>
+            </div>
+
+            <!-- ACTIVIDAD 1: ¿Movimiento o Desplazamiento? -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center">1</span>
+                    <div>
+                        <h3 class="font-bold text-navy-900">Actividad 1: ¿Movimiento sobre la curva o Desplazamiento?</h3>
+                        <p class="text-xs text-slate-500">Analiza cada situación y elige el efecto gráfico exacto.</p>
+                    </div>
+                </div>
+                <div id="act1-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- ACTIVIDAD 2: Choques en el Equilibrio de Mercado -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center">2</span>
+                    <div>
+                        <h3 class="font-bold text-navy-900">Actividad 2: Predicción del Equilibrio (P<sub>e</sub> y Q<sub>e</sub>)</h3>
+                        <p class="text-xs text-slate-500">Determina qué sucede con el precio y la cantidad de equilibrio ante cada suceso.</p>
+                    </div>
+                </div>
+                <div id="act2-container" class="space-y-4"></div>
+            </div>
+
+            <!-- ACTIVIDAD 3: Cálculo Matemático de Equilibrio -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">3</span>
+                        <div>
+                            <h3 class="font-bold text-navy-900">Actividad 3: Cálculo de Equilibrio (D<sub>x</sub> = O<sub>x</sub>)</h3>
+                            <p class="text-xs text-slate-500">Iguala ambas funciones para hallar el Precio (P<sub>e</sub>) y la Cantidad de equilibrio (Q<sub>e</sub>).</p>
+                        </div>
+                    </div>
+                    <button onclick="generateMathProblem()" class="text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-200 transition">
+                        Nuevo Problema
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <p class="text-xs font-bold uppercase text-slate-400">Ecuaciones del Mercado del Bien X:</p>
+                            <p id="math-demand-eq" class="font-mono text-base sm:text-lg font-bold text-blue-700">Dₓ = 100 - 2P</p>
+                            <p id="math-supply-eq" class="font-mono text-base sm:text-lg font-bold text-emerald-700">Oₓ = 20 + 2P</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-end gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-navy-900 mb-1">Precio Equilibrio (P<sub>e</sub>):</label>
+                                <input type="number" id="input-pe" placeholder="Ej: 20" class="w-28 px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-navy-900 mb-1">Cantidad Equilibrio (Q<sub>e</sub>):</label>
+                                <input type="number" id="input-qe" placeholder="Ej: 60" class="w-28 px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <button onclick="checkMathProblem()" class="bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition shadow-sm">
+                                Verificar
+                            </button>
+                        </div>
+                    </div>
+                    <div id="math-feedback" class="hidden mt-4 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- ACTIVIDAD 4: Quiz Integrador (Mercados, Competencia y Sistemas ECO) -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-bold text-sm flex items-center justify-center">4</span>
+                    <div>
+                        <h3 class="font-bold text-navy-900">Actividad 4: Quiz Integrador (Mercados, Duopolio y Sistemas ECO)</h3>
+                        <p class="text-xs text-slate-500">Repaso conceptual de las unidades 1 y 2.</p>
+                    </div>
+                </div>
+                <div id="act4-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            Material de estudio interactivo · <strong>Elementos de Micro y Macroeconomía</strong> · Simulación gráfica en tiempo real.
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA JAVASCRIPT DE SIMULADORES Y ACTIVIDADES            -->
+    <!-- ========================================================= -->
+    <script>
+        // Inicializar iconos Lucide
+        lucide.createIcons();
+
+        // -------------------------------------------------------------
+        // 1. NAVEGACIÓN PRINCIPAL ENTRE MÓDULOS
+        // -------------------------------------------------------------
+        function switchTab(tabId) {
+            document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById('sec-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('tab-inactive');
+            });
+            const activeBtn = document.getElementById('btn-tab-' + tabId);
+            activeBtn.classList.remove('tab-inactive');
+            activeBtn.classList.add('tab-active');
+        }
+
+        // -------------------------------------------------------------
+        // 2. DATOS Y RENDERIZADO DE CLASIFICACIÓN DE MERCADOS
+        // -------------------------------------------------------------
+        const marketCategoriesData = {
+            bienes: {
+                title: "Clasificación según los bienes y recursos que se ofrecen",
+                items: [
+                    {
+                        name: "Mercado de Bienes de Consumo",
+                        badge: "Uso Final",
+                        color: "emerald",
+                        desc: "Se comercializan bienes destinados a satisfacer directamente las necesidades de los consumidores finales. Pueden ser duraderos (electrodomésticos, autos) o no duraderos (alimentos, bebidas).",
+                        example: "Supermercados, tiendas de ropa, concesionarias."
+                    },
+                    {
+                        name: "Mercado de Bienes de Capital / Producción",
+                        badge: "Inversión",
+                        color: "blue",
+                        desc: "Se ofrecen bienes que no satisfacen directamente una necesidad humana, sino que se utilizan para producir otros bienes y servicios.",
+                        example: "Maquinaria industrial, tractores, computadoras corporativas, herramientas."
+                    },
+                    {
+                        name: "Mercado de Servicios",
+                        badge: "Intangibles",
+                        color: "indigo",
+                        desc: "Transacciones de actividades intangibles que no generan un bien físico pero satisfacen necesidades.",
+                        example: "Transporte, educación, salud, turismo, telefonía, servicios financieros."
+                    },
+                    {
+                        name: "Mercado de Factores Productivos",
+                        badge: "Insumos Básicos",
+                        color: "amber",
+                        desc: "Donde las familias ofrecen los recursos productivos a las empresas a cambio de una retribución: Trabajo (Salario), Tierra (Renta) y Capital (Interés).",
+                        example: "Mercado laboral (bolsas de empleo), mercado inmobiliario rural, mercado de créditos."
+                    }
+                ]
+            },
+            localizacion: {
+                title: "Clasificación según su localización o ámbito geográfico",
+                items: [
+                    {
+                        name: "Mercado Local",
+                        badge: "Ámbito Reducido",
+                        color: "emerald",
+                        desc: "Abarca un área geográfica pequeña, como un barrio, un municipio o una ciudad.",
+                        example: "Una panadería de barrio, una feria municipal."
+                    },
+                    {
+                        name: "Mercado Regional",
+                        badge: "Varias Localidades",
+                        color: "blue",
+                        desc: "Comprende una zona geográfica más amplia que integra varias ciudades o provincias dentro de un país.",
+                        example: "Mercado frutihortícola del Alto Valle, mercado lácteo de la cuenca central."
+                    },
+                    {
+                        name: "Mercado Nacional (Interno)",
+                        badge: "Todo el País",
+                        color: "indigo",
+                        desc: "Las transacciones abarcan todo el territorio de una nación bajo las mismas leyes y moneda.",
+                        example: "Red ferroviaria nacional, distribución nacional de combustibles."
+                    },
+                    {
+                        name: "Mercado Externo / Internacional",
+                        badge: "Comercio Exterior",
+                        color: "amber",
+                        desc: "Intercambio de bienes, servicios y capitales entre residentes de distintos países (exportaciones e importaciones).",
+                        example: "Mercado mundial de soja y petróleo, comercio dentro del Mercosur o Unión Europea."
+                    }
+                ]
+            },
+            organizacion: {
+                title: "Clasificación según su grado de organización",
+                items: [
+                    {
+                        name: "Mercados Organizados (Formales)",
+                        badge: "Regulados",
+                        color: "blue",
+                        desc: "Poseen normas estrictas, reglamentos estandarizados, horarios, transparencia de precios y una institución que garantiza el cumplimiento de los contratos.",
+                        example: "Bolsa de Valores (acciones), Mercado a Término de Granos (MATba), Mercado de Divisas."
+                    },
+                    {
+                        name: "Mercados No Organizados (Informales)",
+                        badge: "Sin Estandarización",
+                        color: "amber",
+                        desc: "No están sometidos a reglamentaciones rígidas ni tienen una sede centralizada única; las condiciones se pactan libremente entre las partes.",
+                        example: "Venta ambulante, compraventa directa entre particulares de artículos usados."
+                    }
+                ]
+            },
+            intervencion: {
+                title: "Clasificación según la intervención del Estado",
+                items: [
+                    {
+                        name: "Mercado Libre",
+                        badge: "Sin Intervención",
+                        color: "emerald",
+                        desc: "Los precios y las cantidades se determinan exclusivamente por el libre juego de la oferta y la demanda, sin controles estatales directos sobre el precio.",
+                        example: "Mercado de indumentaria, tecnología o gastronomía."
+                    },
+                    {
+                        name: "Mercado Intervenido",
+                        badge: "Regulación Estatal",
+                        color: "rose",
+                        desc: "El Estado participa fijando límites o modificando incentivos para proteger a consumidores o productores. Herramientas principales:",
+                        example: "Precios Máximos (tope legal debajo del equilibrio, ej. alquileres o canasta básica), Precios Mínimos (piso legal arriba del equilibrio, ej. salario mínimo o precios sostén agrícolas), Impuestos y Subsidios."
+                    }
+                ]
+            },
+            competencia: {
+                title: "Clasificación según la estructura de competencia",
+                isTable: true
+            }
+        };
+
+        function renderMarketCategory(catKey) {
+            // Actualizar botones activos
+            document.querySelectorAll('.mcat-btn').forEach(b => {
+                b.classList.remove('bg-navy-900', 'text-white', 'shadow-sm');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const active = document.getElementById('mcat-' + catKey);
+            active.classList.remove('bg-slate-100', 'text-slate-700');
+            active.classList.add('bg-navy-900', 'text-white', 'shadow-sm');
+
+            const container = document.getElementById('market-classification-content');
+            const data = marketCategoriesData[catKey];
+
+            if (data.isTable) {
+                container.innerHTML = `
+                    <h4 class="font-bold text-navy-900 mb-3">${data.title}</h4>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead>
+                                <tr class="bg-navy-900 text-white">
+                                    <th class="p-3">Estructura</th>
+                                    <th class="p-3">N° Oferentes</th>
+                                    <th class="p-3">Tipo de Producto</th>
+                                    <th class="p-3">Control sobre el Precio</th>
+                                    <th class="p-3">Ejemplo Típico</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr class="bg-emerald-50/40">
+                                    <td class="p-3 font-bold text-emerald-800">Competencia Perfecta</td>
+                                    <td class="p-3">Muchos (atomizado)</td>
+                                    <td class="p-3">Homogéneo (idéntico)</td>
+                                    <td class="p-3 font-semibold">Nulo (Precio-aceptantes)</td>
+                                    <td class="p-3">Trigo, maíz, acciones bursátiles</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-bold text-blue-800">Competencia Monopolística</td>
+                                    <td class="p-3">Muchos</td>
+                                    <td class="p-3">Diferenciado (marca, calidad)</td>
+                                    <td class="p-3">Limitado (por diferenciación)</td>
+                                    <td class="p-3">Restaurantes, ropa, peluquerías</td>
+                                </tr>
+                                <tr class="bg-amber-50/40">
+                                    <td class="p-3 font-bold text-amber-800">Oligopolio</td>
+                                    <td class="p-3">Pocos grandes</td>
+                                    <td class="p-3">Homogéneo o diferenciado</td>
+                                    <td class="p-3">Alto (interdependencia)</td>
+                                    <td class="p-3">Telefonía móvil, automotrices, bancos</td>
+                                </tr>
+                                <tr class="bg-amber-50/70">
+                                    <td class="p-3 font-bold text-amber-900">Duopolio <span class="text-[10px] bg-amber-200 px-1.5 py-0.5 rounded">Caso especial</span></td>
+                                    <td class="p-3 font-bold">Exactamente DOS</td>
+                                    <td class="p-3">Homogéneo o diferenciado</td>
+                                    <td class="p-3">Muy alto (rivalidad directa)</td>
+                                    <td class="p-3">Visa y Mastercard, Boeing y Airbus, Coca-Cola y Pepsi</td>
+                                </tr>
+                                <tr class="bg-rose-50/40">
+                                    <td class="p-3 font-bold text-rose-800">Monopolio</td>
+                                    <td class="p-3 font-bold">Uno solo</td>
+                                    <td class="p-3">Único (sin sustitutos cercanos)</td>
+                                    <td class="p-3 font-semibold">Total (Precio-decisor)</td>
+                                    <td class="p-3">Distribución eléctrica local, agua potable, patente única</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                return;
+            }
+
+            let cardsHtml = `<h4 class="font-bold text-navy-900 mb-3">${data.title}</h4><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+            data.items.forEach(item => {
+                cardsHtml += `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-${item.color}-400 transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <h5 class="font-bold text-navy-900 text-sm sm:text-base">${item.name}</h5>
+                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-${item.color}-100 text-${item.color}-800">${item.badge}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+                        <p class="mt-2.5 text-xs text-slate-500 bg-white p-2 rounded-lg border border-slate-100">
+                            <strong class="text-navy-900">Ejemplo:</strong> ${item.example}
+                        </p>
+                    </div>
+                `;
+            });
+            cardsHtml += `</div>`;
+            container.innerHTML = cardsHtml;
+        }
+        // Render inicial de mercados
+        renderMarketCategory('bienes');
+
+        // -------------------------------------------------------------
+        // 3. SIMULADOR INTERACTIVO DE DEMANDA (Dx)
+        // -------------------------------------------------------------
+        let demShift = 0; // -45 (izquierda), 0 (base), +45 (derecha)
+
+        function setDemDet(type, dir) {
+            const goodType = document.getElementById('dem-good-type').value;
+            let shiftDir = dir;
+            let title = "";
+            let desc = "";
+
+            if (type === 'income') {
+                if (dir === 0) {
+                    demShift = 0;
+                    title = "Ingreso Base (Sin desplazamiento)";
+                    desc = "La curva D₁ coincide con la demanda inicial D₀.";
+                } else if (goodType === 'normal') {
+                    shiftDir = dir;
+                    demShift = dir * 48;
+                    title = dir > 0 ? "Desplazamiento a la DERECHA (↑ Demanda)" : "Desplazamiento a la IZQUIERDA (↓ Demanda)";
+                    desc = dir > 0
+                        ? "Al aumentar el ingreso (Y) y tratarse de un BIEN NORMAL, los consumidores compran más cantidad a cada precio posible."
+                        : "Al disminuir el ingreso (Y) en un BIEN NORMAL, disminuye el poder de compra y la curva Dₓ se contrae hacia la izquierda.";
+                } else {
+                    // Bien inferior: relación inversa con el ingreso
+                    shiftDir = -dir;
+                    demShift = shiftDir * 48;
+                    title = shiftDir > 0 ? "Desplazamiento a la DERECHA (Bien Inferior)" : "Desplazamiento a la IZQUIERDA (Bien Inferior)";
+                    desc = dir < 0
+                        ? "Al bajar el ingreso, los consumidores reemplazan bienes caros por este BIEN INFERIOR (ej. transporte público o segundas marcas), aumentando su demanda."
+                        : "Al subir el ingreso, los consumidores abandonan este BIEN INFERIOR para comprar bienes de mayor calidad, desplazando Dₓ a la izquierda.";
+                }
+            } else if (type === 'tastes') {
+                demShift = dir * 48;
+                title = dir > 0 ? "Desplazamiento a la DERECHA (Favorables)" : (dir < 0 ? "Desplazamiento a la IZQUIERDA (Desfavorables)" : "Gustos Neutros");
+                desc = dir > 0
+                    ? "Un cambio favorable en los gustos, moda o publicidad positiva aumenta la disposición a comprar a cualquier precio."
+                    : (dir < 0 ? "Si el bien pasa de moda o recibe malas críticas, la demanda cae desplazándose hacia la izquierda." : "Sin cambios en preferencias.");
+            } else if (type === 'sub') {
+                // Sustituto: sube P_sust -> sube D_x (derecha)
+                demShift = dir * 48;
+                title = dir > 0 ? "Desplazamiento a la DERECHA (Subió Bien Sustituto)" : "Desplazamiento a la IZQUIERDA (Bajó Bien Sustituto)";
+                desc = dir > 0
+                    ? "Como subió el precio del bien sustituto (ej. subió el café), los consumidores se vuelcan a este bien (ej. el té), aumentando su demanda."
+                    : "Como se abarató el bien sustituto, los consumidores migran hacia él y cae la demanda de nuestro bien.";
+            } else if (type === 'comp') {
+                // Complementario: sube P_comp -> baja D_x (izquierda)
+                demShift = -dir * 48;
+                title = dir > 0 ? "Desplazamiento a la IZQUIERDA (Subió Bien Complementario)" : "Desplazamiento a la DERECHA (Bajó Bien Complementario)";
+                desc = dir > 0
+                    ? "Como se encareció el bien complementario que se usa en conjunto (ej. subió la nafta), cae la demanda de este bien (ej. autos)."
+                    : "Como bajó el precio del bien complementario, resulta más barato consumir ambos juntos, aumentando la demanda.";
+            } else if (type === 'pop') {
+                demShift = dir * 48;
+                title = dir > 0 ? "Desplazamiento a la DERECHA (Mayor Población)" : "Desplazamiento a la IZQUIERDA (Menor Población)";
+                desc = dir > 0
+                    ? "Un aumento en el tamaño de la población o número de compradores expande la demanda total del mercado."
+                    : "Una reducción en la cantidad de consumidores contrae la demanda hacia la izquierda.";
+            }
+
+            document.getElementById('dem-exp-title').textContent = title;
+            document.getElementById('dem-exp-desc').innerHTML = desc;
+            updateDemandGraph('det');
+        }
+
+        function updateDemandGraph(source) {
+            const px = parseInt(document.getElementById('dem-px-slider').value);
+            document.getElementById('dem-px-val').textContent = '$' + px;
+
+            // Coordenada Y según precio (P=10 -> y=235, P=90 -> y=75)
+            const y = 255 - (px * 2);
+            // Curva base: x = 340 - (255 - y) * 1.1 => en y=155 (P=50), x=230
+            const baseX = 120 + (y - 55) * 1.1;
+            const currentX = Math.max(75, Math.min(405, baseX + demShift));
+            const qty = Math.round((currentX - 60) / 3.4);
+
+            // Actualizar línea de demanda D1
+            document.getElementById('dem-curve-line').setAttribute('x1', 120 + demShift);
+            document.getElementById('dem-curve-line').setAttribute('x2', 340 + demShift);
+            document.getElementById('dem-curve-label').setAttribute('x', 345 + demShift);
+
+            // Actualizar punto A y guías
+            document.getElementById('dem-point').setAttribute('cx', currentX);
+            document.getElementById('dem-point').setAttribute('cy', y);
+            document.getElementById('dem-point-tag').setAttribute('x', currentX + 10);
+            document.getElementById('dem-point-tag').setAttribute('y', y - 6);
+
+            document.getElementById('dem-guide-y').setAttribute('y1', y);
+            document.getElementById('dem-guide-y').setAttribute('y2', y);
+            document.getElementById('dem-guide-y').setAttribute('x2', currentX);
+
+            document.getElementById('dem-guide-x').setAttribute('x1', currentX);
+            document.getElementById('dem-guide-x').setAttribute('x2', currentX);
+            document.getElementById('dem-guide-x').setAttribute('y1', y);
+
+            document.getElementById('dem-label-p').setAttribute('y', y + 4);
+            document.getElementById('dem-label-p').textContent = '$' + px;
+            document.getElementById('dem-label-q').setAttribute('x', currentX - 10);
+            document.getElementById('dem-label-q').textContent = qty + 'u';
+
+            if (source === 'px') {
+                document.getElementById('dem-exp-title').textContent = `Movimiento SOBRE la curva (Pₓ = $${px} → Qᵈ = ${qty}u)`;
+                document.getElementById('dem-exp-desc').innerHTML = `Al variar <strong>únicamente el precio del propio bien (Pₓ)</strong>, la curva Dₓ NO se traslada. Nos deslizamos sobre ella cumpliendo la <strong>Ley de la Demanda</strong>: a mayor precio, menor cantidad demandada (y viceversa).`;
+            }
+        }
+
+        function resetDemandSim() {
+            demShift = 0;
+            document.getElementById('dem-px-slider').value = 50;
+            document.getElementById('dem-good-type').value = 'normal';
+            updateDemandGraph('det');
+            document.getElementById('dem-exp-title').textContent = "Situación Inicial de Equilibrio (Ceteris Paribus)";
+            document.getElementById('dem-exp-desc').innerHTML = "Al precio P<sub>x</sub> = $50, los consumidores demandan 50 unidades (Punto A).";
+        }
+
+        // -------------------------------------------------------------
+        // 4. SIMULADOR INTERACTIVO DE OFERTA (Ox)
+        // -------------------------------------------------------------
+        let supShift = 0;
+
+        function setSupDet(type, dir) {
+            supShift = dir * 48;
+            const texts = {
+                tec: dir > 0
+                    ? ["Desplazamiento a la DERECHA (Mejora Tecnológica)", "Una nueva tecnología permite producir más unidades con los mismos recursos, reduciendo costos unitarios y expandiendo la oferta."]
+                    : ["Desplazamiento a la IZQUIERDA (Retroceso Tecnológico)", "Pérdida de eficiencia productiva contrae la capacidad de oferta."],
+                imp: dir > 0
+                    ? ["Desplazamiento a la DERECHA (Subsidio Estatal)", "El subsidio reduce el costo efectivo de producción, incentivando a las empresas a ofrecer más a cada precio."]
+                    : ["Desplazamiento a la IZQUIERDA (Aumento de Impuestos)", "Un nuevo impuesto eleva los costos empresariales y reduce la rentabilidad, contrayendo la oferta."],
+                mo: dir > 0
+                    ? ["Desplazamiento a la DERECHA (Baja Costo Mano de Obra)", "Menores costos laborales permiten ampliar la producción a cada nivel de precio."]
+                    : ["Desplazamiento a la IZQUIERDA (Sube Costo Mano de Obra)", "El aumento de salarios/cargas eleva los costos de producción y desplaza Oₓ a la izquierda."],
+                mp: dir > 0
+                    ? ["Desplazamiento a la DERECHA (Baja Costo Materias Primas)", "Insumos y energía más baratos reducen costos y aumentan la oferta."]
+                    : ["Desplazamiento a la IZQUIERDA (Sube Costo Materias Primas)", "El encarecimiento de insumos/materias primas reduce la cantidad que las empresas pueden ofrecer a cada precio."],
+                exp: dir > 0
+                    ? ["Desplazamiento a la DERECHA (Expectativas Optimistas)", "Las empresas prevén buenas condiciones económicas e incrementan su oferta presente."]
+                    : ["Desplazamiento a la IZQUIERDA (Expectativas Pesimistas)", "Ante incertidumbre o caída futura esperada, los productores reducen su oferta."]
+            };
+
+            document.getElementById('sup-exp-title').textContent = texts[type][0];
+            document.getElementById('sup-exp-desc').innerHTML = texts[type][1];
+            updateSupplyGraph('det');
+        }
+
+        function updateSupplyGraph(source) {
+            const px = parseInt(document.getElementById('sup-px-slider').value);
+            document.getElementById('sup-px-val').textContent = '$' + px;
+
+            const y = 255 - (px * 2);
+            // Curva oferta base: (120, 255) a (340, 55) => x = 120 + (255 - y)*1.1
+            const baseX = 120 + (255 - y) * 1.1;
+            const currentX = Math.max(75, Math.min(405, baseX + supShift));
+            const qty = Math.round((currentX - 60) / 3.4);
+
+            document.getElementById('sup-curve-line').setAttribute('x1', 120 + supShift);
+            document.getElementById('sup-curve-line').setAttribute('x2', 340 + supShift);
+            document.getElementById('sup-curve-label').setAttribute('x', 345 + supShift);
+
+            document.getElementById('sup-point').setAttribute('cx', currentX);
+            document.getElementById('sup-point').setAttribute('cy', y);
+            document.getElementById('sup-point-tag').setAttribute('x', currentX - 15);
+            document.getElementById('sup-point-tag').setAttribute('y', y - 8);
+
+            document.getElementById('sup-guide-y').setAttribute('y1', y);
+            document.getElementById('sup-guide-y').setAttribute('y2', y);
+            document.getElementById('sup-guide-y').setAttribute('x2', currentX);
+
+            document.getElementById('sup-guide-x').setAttribute('x1', currentX);
+            document.getElementById('sup-guide-x').setAttribute('x2', currentX);
+            document.getElementById('sup-guide-x').setAttribute('y1', y);
+
+            document.getElementById('sup-label-p').setAttribute('y', y + 4);
+            document.getElementById('sup-label-p').textContent = '$' + px;
+            document.getElementById('sup-label-q').setAttribute('x', currentX - 10);
+            document.getElementById('sup-label-q').textContent = qty + 'u';
+
+            if (source === 'px') {
+                document.getElementById('sup-exp-title').textContent = `Movimiento SOBRE la curva (Pₓ = $${px} → Qᵒ = ${qty}u)`;
+                document.getElementById('sup-exp-desc').innerHTML = `Al cambiar <strong>solo el precio Pₓ</strong>, nos movemos sobre la misma curva Oₓ cumpliendo la <strong>Ley de la Oferta</strong>: a mayor precio, mayor cantidad ofrecida.`;
+            }
+        }
+
+        function resetSupplySim() {
+            supShift = 0;
+            document.getElementById('sup-px-slider').value = 50;
+            updateSupplyGraph('det');
+            document.getElementById('sup-exp-title').textContent = "Oferta Inicial de Mercado (Ceteris Paribus)";
+            document.getElementById('sup-exp-desc').innerHTML = "Al precio P<sub>x</sub> = $50, los productores ofrecen 50 unidades (Punto B).";
+        }
+
+        // -------------------------------------------------------------
+        // 5. SIMULADOR DE EQUILIBRIO CONJUNTO (Dx = Ox)
+        // -------------------------------------------------------------
+        let eqDShift = 0; // -40, 0, +40
+        let eqOShift = 0; // -40, 0, +40
+        let priceControlMode = 'none';
+
+        function shiftEqDemand(dir) {
+            eqDShift = dir * 40;
+            priceControlMode = 'none';
+            updateEqGraph();
+        }
+        function shiftEqSupply(dir) {
+            eqOShift = dir * 40;
+            priceControlMode = 'none';
+            updateEqGraph();
+        }
+        function applyEqScenario(sc) {
+            priceControlMode = 'none';
+            if (sc === 'mp_up') { eqDShift = 0; eqOShift = -40; }
+            if (sc === 'inc_up') { eqDShift = 40; eqOShift = 0; }
+            if (sc === 'tec_and_pop') { eqDShift = 40; eqOShift = 40; }
+            updateEqGraph();
+        }
+        function setPriceControl(mode) {
+            priceControlMode = mode;
+            updateEqGraph();
+        }
+        function resetEqSim() {
+            eqDShift = 0;
+            eqOShift = 0;
+            priceControlMode = 'none';
+            updateEqGraph();
+        }
+
+        function updateEqGraph() {
+            // Actualizar posición líneas
+            document.getElementById('eq-d-line').setAttribute('x1', 120 + eqDShift);
+            document.getElementById('eq-d-line').setAttribute('x2', 340 + eqDShift);
+            document.getElementById('eq-d-lbl').setAttribute('x', 344 + eqDShift);
+
+            document.getElementById('eq-o-line').setAttribute('x1', 120 + eqOShift);
+            document.getElementById('eq-o-line').setAttribute('x2', 340 + eqOShift);
+            document.getElementById('eq-o-lbl').setAttribute('x', 344 + eqOShift);
+
+            // Intersección matemática de ambas rectas
+            // D: x - eqDShift = 120 + (y - 55)*1.1
+            // O: x - eqOShift = 120 + (255 - y)*1.1
+            // Restando: eqOShift - eqDShift = (2y - 310)*1.1 => y = 155 + (eqOShift - eqDShift) / 2.2
+            const eqY = 155 + (eqOShift - eqDShift) / 2.2;
+            const eqX = 230 + (eqDShift + eqOShift) / 2;
+
+            const pe = Math.round((255 - eqY) / 2);
+            const qe = Math.round((eqX - 60) / 3.4);
+
+            document.getElementById('eq-point').setAttribute('cx', eqX);
+            document.getElementById('eq-point').setAttribute('cy', eqY);
+            document.getElementById('eq-point-lbl').setAttribute('x', eqX - 6);
+            document.getElementById('eq-point-lbl').setAttribute('y', eqY - 12);
+
+            document.getElementById('eq-guide-p').setAttribute('y1', eqY);
+            document.getElementById('eq-guide-p').setAttribute('y2', eqY);
+            document.getElementById('eq-guide-p').setAttribute('x2', eqX);
+
+            document.getElementById('eq-guide-q').setAttribute('x1', eqX);
+            document.getElementById('eq-guide-q').setAttribute('x2', eqX);
+            document.getElementById('eq-guide-q').setAttribute('y1', eqY);
+
+            document.getElementById('eq-axis-p').setAttribute('y', eqY + 4);
+            document.getElementById('eq-axis-p').textContent = '$' + pe;
+            document.getElementById('eq-axis-q').setAttribute('x', eqX - 10);
+            document.getElementById('eq-axis-q').textContent = qe + 'u';
+
+            document.getElementById('eq-pe-val').textContent = '$' + pe;
+            document.getElementById('eq-qe-val').textContent = qe + 'u';
+
+            // Botones control de precios
+            ['none', 'max', 'min'].forEach(m => {
+                const b = document.getElementById('pctrl-' + m);
+                if (m === priceControlMode) {
+                    b.className = "text-xs py-1.5 px-2 rounded-lg bg-navy-900 text-white font-semibold";
+                } else {
+                    b.className = "text-xs py-1.5 px-2 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold";
+                }
+            });
+
+            const ctrlGroup = document.getElementById('eq-ctrl-group');
+            if (priceControlMode === 'none') {
+                ctrlGroup.classList.add('hidden');
+                // Explicación dinámica
+                let title = `Nuevo Equilibrio E₁ (Pₑ = $${pe}, Qₑ = ${qe}u)`;
+                let desc = "";
+                if (eqDShift === 0 && eqOShift === 0) {
+                    title = "Equilibrio Inicial E₀ (Pₑ = $50, Qₑ = 50u)";
+                    desc = "Ambas curvas están en su posición base. La cantidad demandada iguala a la ofrecida.";
+                } else if (eqDShift > 0 && eqOShift === 0) {
+                    desc = "La Demanda se desplazó a la DERECHA (↑ Dₓ). Esto genera presión al alza: SUBE el Precio de equilibrio (Pₑ) y SUBE la Cantidad intercambiada (Qₑ).";
+                } else if (eqDShift < 0 && eqOShift === 0) {
+                    desc = "La Demanda se desplazó a la IZQUIERDA (↓ Dₓ). BAJA el Precio de equilibrio (Pₑ) y BAJA la Cantidad intercambiada (Qₑ).";
+                } else if (eqOShift > 0 && eqDShift === 0) {
+                    desc = "La Oferta se desplazó a la DERECHA (↑ Oₓ, ej. por mejora tecnológica). Hay mayor disponibilidad: BAJA el Precio de equilibrio (Pₑ) y SUBE la Cantidad (Qₑ).";
+                } else if (eqOShift < 0 && eqDShift === 0) {
+                    desc = "La Oferta se desplazó a la IZQUIERDA (↓ Oₓ, ej. suba de costos MP/MO). Hay menor disponibilidad: SUBE el Precio de equilibrio (Pₑ) y BAJA la Cantidad (Qₑ).";
+                } else if (eqDShift > 0 && eqOShift > 0) {
+                    desc = "Ambas curvas se desplazaron a la DERECHA (↑ Dₓ y ↑ Oₓ). La Cantidad de equilibrio (Qₑ) AUMENTA con certeza, mientras que el Precio (Pₑ) se mantiene estable si ambos choques son iguales.";
+                } else {
+                    desc = "Ambas curvas se desplazaron simultáneamente hacia el nuevo punto de corte E₁.";
+                }
+                document.getElementById('eq-exp-title').textContent = title;
+                document.getElementById('eq-exp-desc').textContent = desc;
+            } else {
+                ctrlGroup.classList.remove('hidden');
+                const ctrlY = priceControlMode === 'max' ? Math.min(245, eqY + 42) : Math.max(65, eqY - 42);
+                const xO = 120 + eqOShift + (255 - ctrlY) * 1.1;
+                const xD = 120 + eqDShift + (ctrlY - 55) * 1.1;
+
+                document.getElementById('eq-ctrl-line').setAttribute('y1', ctrlY);
+                document.getElementById('eq-ctrl-line').setAttribute('y2', ctrlY);
+                document.getElementById('eq-ctrl-bracket').setAttribute('y1', ctrlY);
+                document.getElementById('eq-ctrl-bracket').setAttribute('y2', ctrlY);
+                document.getElementById('eq-ctrl-bracket').setAttribute('x1', Math.min(xO, xD));
+                document.getElementById('eq-ctrl-bracket').setAttribute('x2', Math.max(xO, xD));
+                document.getElementById('eq-ctrl-text').setAttribute('x', Math.max(xO, xD) + 6);
+                document.getElementById('eq-ctrl-text').setAttribute('y', ctrlY + 4);
+
+                if (priceControlMode === 'max') {
+                    document.getElementById('eq-ctrl-text').textContent = "ESCASEZ (Qd > Qo)";
+                    document.getElementById('eq-exp-title').textContent = "Intervención Estatal: Precio Máximo (P < Pₑ)";
+                    document.getElementById('eq-exp-desc').textContent = "Al fijar un precio tope por DEBAJO del equilibrio, muchos consumidores quieren comprar (Qd alta) pero pocos productores quieren vender (Qo baja). Se produce EXCESO DE DEMANDA (Escasez).";
+                } else {
+                    document.getElementById('eq-ctrl-text').textContent = "EXCEDENTE (Qo > Qd)";
+                    document.getElementById('eq-exp-title').textContent = "Intervención Estatal: Precio Mínimo (P > Pₑ)";
+                    document.getElementById('eq-exp-desc').textContent = "Al fijar un precio piso por ENCIMA del equilibrio, las empresas producen mucho (Qo alta) pero los consumidores compran poco (Qd baja). Se produce EXCESO DE OFERTA (Excedente).";
+                }
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 6. ACTIVIDADES PRÁCTICAS INTERACTIVAS
+        // -------------------------------------------------------------
+        const act1Questions = [
+            {
+                id: "a1_1",
+                prompt: "Aumenta el precio de la harina (materia prima) en el mercado del pan.",
+                options: ["Desplazamiento de Oₓ a la izquierda", "Movimiento sobre la curva Oₓ", "Desplazamiento de Dₓ a la derecha"],
+                correct: 0,
+                feedback: "¡Correcto! La harina es una Materia Prima (MP). Al subir su costo, se desplaza la curva de Oferta (Oₓ) hacia la izquierda."
+            },
+            {
+                id: "a1_2",
+                prompt: "Baja el precio de las entradas de cine, provocando que vayan más espectadores.",
+                options: ["Desplazamiento de Dₓ a la derecha", "Movimiento descendente sobre la curva Dₓ", "Desplazamiento de Oₓ a la derecha"],
+                correct: 1,
+                feedback: "¡Exacto! Cambió el precio del propio bien (Pₓ). Eso produce un movimiento a lo largo de la misma curva de demanda."
+            },
+            {
+                id: "a1_3",
+                prompt: "Sube fuertemente el precio de la carne vacuna, ¿qué ocurre en el mercado del pollo (bien sustituto)?",
+                options: ["Desplazamiento de Dₓ (pollo) a la derecha", "Movimiento sobre Dₓ (pollo)", "Desplazamiento de Dₓ (pollo) a la izquierda"],
+                correct: 0,
+                feedback: "¡Muy bien! Al encarecerse el sustituto (carne), los consumidores demandan más pollo a cada precio: Dₓ se desplaza a la derecha."
+            },
+            {
+                id: "a1_4",
+                prompt: "El gobierno otorga un subsidio tecnológico a los fabricantes de paneles solares.",
+                options: ["Movimiento sobre Oₓ", "Desplazamiento de Oₓ a la derecha", "Desplazamiento de Dₓ a la izquierda"],
+                correct: 1,
+                feedback: "¡Correcto! Tanto el subsidio como la mejora tecnológica incentivan la producción, desplazando Oₓ hacia la derecha."
+            },
+            {
+                id: "a1_5",
+                prompt: "Cae el ingreso de las familias en una crisis económica, ¿qué pasa con la demanda de transporte público (bien inferior)?",
+                options: ["Desplazamiento de Dₓ a la izquierda", "Desplazamiento de Dₓ a la derecha", "Movimiento sobre Dₓ"],
+                correct: 1,
+                feedback: "¡Excelente! En un BIEN INFERIOR, cuando baja el ingreso de los consumidores, su demanda aumenta (desplazamiento a la derecha)."
+            },
+            {
+                id: "a1_6",
+                prompt: "Sube el precio de las consolas de videojuegos, ¿qué pasa en el mercado de los videojuegos (bien complementario)?",
+                options: ["Desplazamiento de Dₓ a la izquierda", "Desplazamiento de Dₓ a la derecha", "Desplazamiento de Oₓ a la derecha"],
+                correct: 0,
+                feedback: "¡Correcto! Al encarecerse el bien complementario (consolas), disminuye la demanda de videojuegos (Dₓ a la izquierda)."
+            }
+        ];
+
+        const act2Questions = [
+            {
+                id: "a2_1",
+                prompt: "Escenario A: Una sequía destruye parte de la cosecha de trigo. ¿Qué ocurre en el equilibrio del mercado del trigo?",
+                options: [
+                    "Oₓ se desplaza a la izquierda → Sube Pₑ y Baja Qₑ",
+                    "Oₓ se desplaza a la derecha → Baja Pₑ y Sube Qₑ",
+                    "Dₓ se desplaza a la derecha → Sube Pₑ y Sube Qₑ"
+                ],
+                correct: 0,
+                feedback: "La sequía reduce la oferta (Oₓ a la izquierda). Al haber menos trigo disponible, el precio de equilibrio sube y la cantidad transada baja."
+            },
+            {
+                id: "a2_2",
+                prompt: "Escenario B: Se pone de moda andar en bicicleta para cuidar la salud y el ambiente. ¿Qué pasa con Pₑ y Qₑ de las bicicletas?",
+                options: [
+                    "Dₓ a la izquierda → Baja Pₑ y Baja Qₑ",
+                    "Dₓ a la derecha → Sube Pₑ y Sube Qₑ",
+                    "Oₓ a la derecha → Baja Pₑ y Sube Qₑ"
+                ],
+                correct: 1,
+                feedback: "Los gustos favorables desplazan la Demanda (Dₓ) a la derecha, elevando tanto el precio de equilibrio como la cantidad vendida."
+            },
+            {
+                id: "a2_3",
+                prompt: "Escenario C: El Estado fija un Precio Máximo por debajo del precio de equilibrio en los alquileres.",
+                options: [
+                    "Se genera un Exceso de Oferta (excedente de viviendas)",
+                    "Se genera un Exceso de Demanda (escasez de viviendas en alquiler)",
+                    "El mercado alcanza un nuevo equilibrio sin distorsiones"
+                ],
+                correct: 1,
+                feedback: "Todo precio máximo efectivo (P < Pₑ) hace que la cantidad demandada supere a la ofrecida (Qᵈ > Qᵒ), generando escasez."
+            },
+            {
+                id: "a2_4",
+                prompt: "Escenario D: Aumentan los salarios de los obreros (MO) y simultáneamente sube el impuesto a las ventas (Imp).",
+                options: [
+                    "Ambos factores contraen Oₓ (izquierda) → Sube Pₑ y Baja Qₑ",
+                    "Oₓ se desplaza a la derecha → Baja Pₑ y Sube Qₑ",
+                    "Dₓ se desplaza a la derecha → Sube Pₑ y Sube Qₑ"
+                ],
+                correct: 0,
+                feedback: "Tanto el alza de Mano de Obra (MO) como mayores Impuestos (Imp) incrementan los costos de producción, desplazando Oₓ hacia la izquierda."
+            }
+        ];
+
+        const act4Questions = [
+            {
+                id: "a4_1",
+                prompt: "¿Cuál de las siguientes características define a un DUOPOLIO?",
+                options: [
+                    "Muchos vendedores con productos idénticos",
+                    "Un mercado dominado por exactamente dos empresas oferentes",
+                    "Un único comprador frente a muchos vendedores"
+                ],
+                correct: 1,
+                feedback: "El duopolio es un caso particular de oligopolio en el cual existen solo dos productores/oferentes que controlan el mercado."
+            },
+            {
+                id: "a4_2",
+                prompt: "La Bolsa de Valores y el Mercado de Granos son ejemplos de mercados:",
+                options: [
+                    "No organizados / Informales",
+                    "Organizados / Formales",
+                    "De economía tradicional"
+                ],
+                correct: 1,
+                feedback: "Son mercados organizados porque funcionan bajo reglas estrictas, contratos estandarizados y supervisión institucional."
+            },
+            {
+                id: "a4_3",
+                prompt: "En una Economía Mixta, ¿quién resuelve los problemas de qué, cómo y para quién producir?",
+                options: [
+                    "Exclusivamente un comité de planificación estatal",
+                    "Únicamente la mano invisible sin ninguna ley ni impuesto",
+                    "El sistema de precios del mercado junto con la intervención reguladora del Estado"
+                ],
+                correct: 2,
+                feedback: "La economía mixta combina la iniciativa privada y el mercado con la acción del Estado para proveer bienes públicos y corregir fallos."
+            },
+            {
+                id: "a4_4",
+                prompt: "En Competencia Perfecta, las empresas son 'precio-aceptantes' porque:",
+                options: [
+                    "El Estado fija los precios por decreto",
+                    "Son tan pequeñas frente al mercado y venden un bien homogéneo que no pueden influir en el precio",
+                    "Existe un acuerdo secreto entre dos grandes empresas"
+                ],
+                correct: 1,
+                feedback: "Al haber muchísimos oferentes y un producto idéntico (homogéneo), ninguna empresa individual puede alterar el precio de mercado."
+            },
+            {
+                id: "a4_5",
+                prompt: "Si una empresa argentina exporta soja a China, esa operación pertenece al:",
+                options: [
+                    "Mercado Local",
+                    "Mercado Externo / Internacional",
+                    "Mercado de Bienes de Consumo duradero"
+                ],
+                correct: 1,
+                feedback: "Al cruzar fronteras nacionales hacia compradores del exterior, forma parte del mercado externo o internacional."
+            }
+        ];
+
+        // Seguimiento de respuestas correctas
+        const solvedSet = new Set();
+        const totalQuestionsCount = act1Questions.length + act2Questions.length + act4Questions.length + 1; // +1 por cálculo matemático
+
+        function updateScoreUI() {
+            const count = solvedSet.size;
+            const pct = Math.round((count / totalQuestionsCount) * 100);
+            document.getElementById('header-score-text').textContent = `${count} / ${totalQuestionsCount} aciertos`;
+            document.getElementById('header-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderQuizGroup(questions, containerId, compact = true) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = questions.map((q, idx) => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between" id="card-${q.id}">
+                    <div>
+                        <p class="text-xs sm:text-sm font-bold text-navy-900 mb-3">${idx + 1}. ${q.prompt}</p>
+                        <div class="space-y-1.5">
+                            ${q.options.map((opt, optIdx) => `
+                                <button onclick="checkQuizAnswer('${q.id}', ${optIdx}, ${q.correct}, '${containerId}')"
+                                    id="btn-${q.id}-${optIdx}"
+                                    class="opt-btn-${q.id} w-full text-left text-xs p-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 transition font-medium text-slate-700">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div id="fb-${q.id}" class="hidden mt-3 p-2.5 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkQuizAnswer(qId, chosenIdx, correctIdx, containerId) {
+            const allQuestions = [...act1Questions, ...act2Questions, ...act4Questions];
+            const qObj = allQuestions.find(item => item.id === qId);
+            const fbEl = document.getElementById('fb-' + qId);
+
+            // Reset estilos botones de esta pregunta
+            document.querySelectorAll('.opt-btn-' + qId).forEach((btn, i) => {
+                btn.classList.remove('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'bg-rose-100', 'border-rose-500', 'text-rose-900', 'font-bold');
+                btn.classList.add('bg-white', 'border-slate-300');
+            });
+
+            const chosenBtn = document.getElementById(`btn-${qId}-${chosenIdx}`);
+            fbEl.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+            if (chosenIdx === correctIdx) {
+                chosenBtn.classList.remove('bg-white', 'border-slate-300');
+                chosenBtn.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-bold');
+                fbEl.classList.add('bg-emerald-100', 'text-emerald-900');
+                fbEl.innerHTML = `<strong>✓ ¡Correcto!</strong> ${qObj.feedback}`;
+                solvedSet.add(qId);
+                updateScoreUI();
+            } else {
+                chosenBtn.classList.remove('bg-white', 'border-slate-300');
+                chosenBtn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-900', 'font-bold');
+                fbEl.classList.add('bg-rose-100', 'text-rose-900');
+                fbEl.innerHTML = `<strong>✗ Intenta de nuevo:</strong> Revisa si el cambio afecta el precio del propio bien (movimiento) o un determinante externo (desplazamiento).`;
+            }
+        }
+
+        // -------------------------------------------------------------
+        // 7. ACTIVIDAD 3: GENERADOR Y VERIFICADOR MATEMÁTICO
+        // -------------------------------------------------------------
+        let currentMath = { a: 100, b: 2, c: 20, d: 2, pe: 20, qe: 60 };
+
+        function generateMathProblem() {
+            // Generar valores enteros limpios: Pe entre 10 y 40
+            const pe = (Math.floor(Math.random() * 6) + 2) * 5; // 10, 15, 20, 25, 30, 35
+            const b = Math.floor(Math.random() * 3) + 1; // 1, 2, 3
+            const d = Math.floor(Math.random() * 3) + 1; // 1, 2, 3
+            const c = (Math.floor(Math.random() * 4) + 1) * 10; // 10, 20, 30, 40
+            const qe = c + d * pe;
+            const a = qe + b * pe;
+
+            currentMath = { a, b, c, d, pe, qe };
+            document.getElementById('math-demand-eq').textContent = `Dₓ = ${a} - ${b === 1 ? '' : b}P`;
+            document.getElementById('math-supply-eq').textContent = `Oₓ = ${c} + ${d === 1 ? '' : d}P`;
+            document.getElementById('input-pe').value = '';
+            document.getElementById('input-qe').value = '';
+            document.getElementById('math-feedback').classList.add('hidden');
+        }
+
+        function checkMathProblem() {
+            const userPe = parseFloat(document.getElementById('input-pe').value);
+            const userQe = parseFloat(document.getElementById('input-qe').value);
+            const fb = document.getElementById('math-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'bg-rose-100', 'text-rose-900');
+
+            const { a, b, c, d, pe, qe } = currentMath;
+            const stepsHtml = `
+                <div class="mt-2 font-mono bg-white/80 p-2.5 rounded-lg border border-slate-200 text-[11px]">
+                    <strong>Paso 1 (Igualar Dₓ = Oₓ):</strong> ${a} - ${b}P = ${c} + ${d}P<br>
+                    <strong>Paso 2 (Despejar P):</strong> ${a} - ${c} = (${d} + ${b})P  →  ${a - c} = ${b + d}P  →  <strong>Pₑ = ${pe}</strong><br>
+                    <strong>Paso 3 (Reemplazar en Dₓ o Oₓ):</strong> Qₑ = ${c} + ${d}(${pe}) = <strong>${qe}</strong>
+                </div>
+            `;
+
+            if (userPe === pe && userQe === qe) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900');
+                fb.innerHTML = `<strong>✓ ¡Excelente cálculo!</strong> El equilibrio del mercado se alcanza en Pₑ = $${pe} y Qₑ = ${qe} unidades.${stepsHtml}`;
+                solvedSet.add('math_eq');
+                updateScoreUI();
+            } else {
+                fb.classList.add('bg-rose-100', 'text-rose-900');
+                fb.innerHTML = `<strong>✗ Revisa tus cuentas:</strong> Recuerda igualar Dₓ = Oₓ para despejar primero Pₑ y luego reemplazarlo para hallar Qₑ.${stepsHtml}`;
+            }
+        }
+
+        function resetAllExercises() {
+            solvedSet.clear();
+            updateScoreUI();
+            renderQuizGroup(act1Questions, 'act1-container');
+            renderQuizGroup(act2Questions, 'act2-container');
+            renderQuizGroup(act4Questions, 'act4-container');
+            generateMathProblem();
+        }
+
+        // Inicialización de ejercicios al cargar
+        renderQuizGroup(act1Questions, 'act1-container');
+        renderQuizGroup(act2Questions, 'act2-container');
+        renderQuizGroup(act4Questions, 'act4-container');
+        updateScoreUI();
+    </script>
+</body>
+</html>
